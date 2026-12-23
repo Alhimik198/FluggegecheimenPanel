@@ -1,0 +1,45 @@
+# Fluggegecheimen Panel
+
+In-game control panel for **FluggegecheimenCore**. Needs FluggegecheimenCore **1.9.0 or newer**; Skyrim SE 1.5.97 or AE 1.6.1170, SKSE64, Address Library. No esp. It can be added or removed at any time.
+
+**Ctrl + F11** opens and closes it (Esc closes too). English by default, Russian with one click.
+
+| Tab | What is there |
+|---|---|
+| Main | on/off, indoors/outdoors, who breaks things, which kinds break, how tough they are |
+| Breaking | pieces, plants, trees, rocks, dents, craters |
+| Elements & gear | fire, frost, lightning; dents in armour and shields |
+| World | physics of debris, loot, saves and return of broken things, protection |
+| Inspector | what the object under the crosshair is, whether it breaks and why not; colour highlight of everything around |
+| Exclusions | what broke lately, with "Never break" and "Bring back"; the list of excluded models |
+| Panel | hotkeys, size, log |
+
+- Every item has a hint: point at it. "Advanced settings" shows the rarely needed ones.
+- Changes apply at once and are saved by themselves to `FluggegecheimenCore.ini`; its comments stay.
+- Gold name = changed. Right click = default. Ctrl + click on a slider = type a number.
+- With the panel open you can walk; hold the right mouse button outside the panel to look around.
+- **Shift + Delete** excludes the object under the crosshair without opening the panel.
+- Exclusions work by model: all objects with that model stop breaking.
+
+If the panel says that Core was not found or is too old, install FluggegecheimenCore 1.9.0+. Remove the old full mod (`Fluggegecheimen.dll`): Core stays idle beside it.
+
+Not in the panel: `bProtectNamedUniqueRefs` (has no effect in Core).
+
+---
+
+## По-русски
+
+Панель управления для **FluggegecheimenCore 1.9.0 или новее** прямо в игре. **Ctrl + F11** открывает и закрывает её, язык переключается вверху панели.
+
+- У каждого пункта есть подсказка: наведите мышь. Редкие настройки показывает галочка «Расширенные настройки».
+- Изменения действуют сразу и сохраняются сами в `FluggegecheimenCore.ini`.
+- Золотое название — изменено; правый клик — вернуть по умолчанию; Ctrl + клик по ползунку — ввести число.
+- С открытой панелью можно ходить; чтобы осмотреться, зажмите правую кнопку мыши вне панели.
+- «Инспектор» показывает, что за предмет под прицелом и почему он не ломается, и подсвечивает всё вокруг.
+- «Исключения» показывают, что недавно сломалось: «Не ломать» защищает эту модель навсегда, «Вернуть» чинит предмет. **Shift + Delete** исключает предмет под прицелом без открытия панели.
+
+## Build
+`build.bat Release` (Visual Studio 2022, vcpkg: imgui, spdlog; CommonLibSSE-NG in `COMMONLIB_SSE_FOLDER`). `FluggegecheimenPanelPreview <folder>` draws every tab to PNG files and tests clicks and hints without the game (needs the Core sources in `FLUGGEGECHEIMEN_SOURCE_DIR`).
+
+## License
+GPL-3.0-or-later, see `LICENSE`; libraries in `THIRD_PARTY_LICENSES.txt`.
