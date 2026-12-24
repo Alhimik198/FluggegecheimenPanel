@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.4
+- Craters in streets and roads (Core 1.12.0).
+
 ## 1.0.3
 - Three new kinds of Core 1.11.0: posts and shutters, beams and ladders, boardwalks and stone fences.
 

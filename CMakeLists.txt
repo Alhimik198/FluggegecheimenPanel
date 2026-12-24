@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.23)
 
 project(
     FluggegecheimenPanel
-    VERSION 1.0.3
+    VERSION 1.0.4
     DESCRIPTION "In-game settings panel for FluggegecheimenCore"
     LANGUAGES CXX RC
 )
