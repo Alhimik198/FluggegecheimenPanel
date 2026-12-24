@@ -216,8 +216,10 @@ namespace FluggegecheimenPanel
               { "Also the player's gear", "И снаряжение игрока" }, { "Off: only the gear of NPCs gets dents.", "Если снять: мнётся только снаряжение NPC." } },
             { "bGearShatter", gGear, false, "bGearDamage", 0, 0, kOff,
               { "Small pieces fly off", "Отлетают кусочки" }, { "Strong blows also knock small pieces off the gear.", "Сильные удары ещё и выбивают из снаряжения небольшие кусочки." } },
+            { "fGearDentSize", gGear, false, "bGearDamage", 0.25f, 3, "x%.2f",
+              { "Size of the dents", "Размер вмятин" }, { "Higher = wider and deeper dents in armour and shields. Applies to new dents. Plate dents most, leather less, cloth hardly.", "Больше — шире и глубже вмятины в броне и щитах. Действует на новые вмятины. Сильнее всего мнутся латы, кожа меньше, ткань почти не мнётся." } },
             { "fGearDurability", gGear, false, "bGearDamage", 10, 2000, "%.0f",
-              { "Durability", "Прочность снаряжения" }, { "Damage light armour takes until it is worn through: that blow batters the whole piece. Heavy armour and shields last longer, clothes shorter; armour rating adds to it.", "Сколько урона выдержит лёгкая броня, пока не износится: такой удар сминает вещь целиком. Тяжёлая броня и щиты держатся дольше, одежда меньше; показатель брони прибавляет прочности." } },
+              { "Durability", "Прочность снаряжения" }, { "Damage light armour takes until it is worn through: that blow leaves an extra dent. Heavy armour and shields last longer, clothes shorter; armour rating adds to it.", "Сколько урона выдержит лёгкая броня, пока не износится: такой удар оставляет лишнюю вмятину. На размер вмятин не влияет. Тяжёлая броня и щиты держатся дольше, одежда меньше; показатель брони прибавляет прочности." } },
 
             // ---------------------------------------------------------------- World
             { "fShardLifetimeSec", gPhysics, false, "bEnabled", 0, 600, "%.0f s",
