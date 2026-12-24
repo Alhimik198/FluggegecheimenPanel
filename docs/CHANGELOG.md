@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.3
+- Three new kinds of Core 1.11.0: posts and shutters, beams and ladders, boardwalks and stone fences.
+
 ## 1.0.2
 - Size of the dents in armour and shields (Core 1.10.1).
 
