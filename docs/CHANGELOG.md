@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.0
+- A page in SKSE Menu Framework, if that mod is installed: a button that opens the panel and the general switches. Without it nothing changes, the framework is not required.
+
 ## 1.0.4
 - Craters in streets and roads (Core 1.12.0).
 

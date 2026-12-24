@@ -24,6 +24,8 @@ namespace FluggegecheimenPanel::UI
         void OnGameLoaded();  // main thread: a game was loaded or started
 
         void RequestToggle() noexcept { toggle_.store(true); }
+        void RequestOpen() noexcept { show_.store(true); }
+        [[nodiscard]] static bool CanOpen();  // not in the main menu or while loading
         void RequestClose() noexcept { close_.store(true); }
         [[nodiscard]] bool WantsMouse() const noexcept { return wantsMouse_.load(); }
 
@@ -55,6 +57,7 @@ namespace FluggegecheimenPanel::UI
         PanelConfig        config_;  // copy for the other threads
 
         std::atomic<bool> toggle_{ false };
+        std::atomic<bool> show_{ false };
         std::atomic<bool> close_{ false };
         std::atomic<bool> wantsMouse_{ false };
         std::atomic<bool> open_{ false };

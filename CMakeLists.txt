@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.23)
 
 project(
     FluggegecheimenPanel
-    VERSION 1.0.4
+    VERSION 1.1.0
     DESCRIPTION "In-game settings panel for FluggegecheimenCore"
     LANGUAGES CXX RC
 )
@@ -51,6 +51,8 @@ add_commonlibsse_plugin(${PROJECT_NAME}
         src/Rows.cpp
         src/UI/Dx11ImGuiBackend.cpp
         src/UI/Input.cpp
+        src/UI/MenuFramework.cpp
+        src/UI/MenuPage.cpp
         src/UI/Panel.cpp
         src/UI/View.cpp
         "${CMAKE_CURRENT_BINARY_DIR}/version.rc"
@@ -84,7 +86,7 @@ if(EXISTS "${FLUGGEGECHEIMEN_SOURCE_DIR}/src/Config/SettingsTable.cpp")
 endif()
 
 # Draws every tab off-screen with a stand-in core and saves PNG files (no game needed)
-add_executable(FluggegecheimenPanelPreview tests/preview.cpp src/Rows.cpp src/PanelConfig.cpp src/Journal.cpp src/UI/View.cpp src/UI/Dx11ImGuiBackend.cpp)
+add_executable(FluggegecheimenPanelPreview tests/preview.cpp src/Rows.cpp src/PanelConfig.cpp src/Journal.cpp src/UI/MenuPage.cpp src/UI/View.cpp src/UI/Dx11ImGuiBackend.cpp)
 target_include_directories(FluggegecheimenPanelPreview PRIVATE include src "${CMAKE_CURRENT_BINARY_DIR}/include")
 target_compile_options(FluggegecheimenPanelPreview PRIVATE /utf-8 /EHsc /permissive- /W4 /wd4100)
 target_compile_definitions(FluggegecheimenPanelPreview PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)

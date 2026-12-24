@@ -261,18 +261,26 @@ namespace FluggegecheimenPanel::UI
         return true;
     }
 
-    void Panel::RenderFrame()
+    bool Panel::CanOpen()
     {
         auto* ui = RE::UI::GetSingleton();
-        if (!ui) {
+        return ui && !ui->IsMenuOpen(RE::LoadingMenu::MENU_NAME) && !ui->IsMenuOpen(RE::MainMenu::MENU_NAME);
+    }
+
+    void Panel::RenderFrame()
+    {
+        if (!RE::UI::GetSingleton()) {
             return;
         }
-        const bool noPanel = ui->IsMenuOpen(RE::LoadingMenu::MENU_NAME) || ui->IsMenuOpen(RE::MainMenu::MENU_NAME);
+        const bool noPanel = !CanOpen();
+        const bool show = show_.exchange(false);
         const bool close = close_.exchange(false);
         if (toggle_.exchange(false)) {
             SetOpen(!open_.load() && !noPanel);
         } else if (close || noPanel) {
             SetOpen(false);
+        } else if (show) {
+            SetOpen(true);
         }
         if (!open_.load()) {
             return;

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "Core.h"
 #include "UI/Input.h"
+#include "UI/MenuFramework.h"
 #include "UI/Panel.h"
 #include "Version.h"
 
@@ -42,6 +43,7 @@ namespace FluggegecheimenPanel
             }
             switch (msg->type) {
             case SKSE::MessagingInterface::kDataLoaded:
+                UI::RegisterMenuFrameworkPage();
                 // One task later: by then the core has handled this message too, whatever the load order
                 if (auto* tasks = SKSE::GetTaskInterface()) {
                     tasks->AddTask([]() { Connect(); });

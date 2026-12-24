@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Draws the panel without the game and saves pictures: FluggegecheimenPanelPreview <folder> [tab whose hints to check]
 #include "UI/Dx11ImGuiBackend.h"
+#include "UI/MenuPage.h"
 #include "UI/View.h"
 #include "Config/SettingsTable.h"
 
@@ -344,6 +345,69 @@ int main(int argc, char** argv)
         click(popup->Pos.x + 60.0f, popup->Pos.y + popup->Size.y - 25.0f);
         expect(core.s.treeHP != 480.0f, "Yes resets");
     }
+
+    // ---- the page in SKSE Menu Framework ----------------------------------------------------------------
+    idle(3);
+    UI::MenuDrawing ui;
+    ui.Button = [](const char* l, UI::MenuDrawing::Size s) { return ImGui::Button(l, ImVec2(s.x, s.y)); };
+    ui.Checkbox = [](const char* l, bool* v) { return ImGui::Checkbox(l, v); };
+    ui.TextUnformatted = [](const char* t, const char* e) { ImGui::TextUnformatted(t, e); };
+    ui.Separator = [] { ImGui::Separator(); };
+    ui.Spacing = [] { ImGui::Spacing(); };
+    ui.BeginDisabled = [](bool d) { ImGui::BeginDisabled(d); };
+    ui.EndDisabled = [] { ImGui::EndDisabled(); };
+    ui.IsItemHovered = [](int f) { return ImGui::IsItemHovered(f); };
+    ui.BeginTooltip = [] { return ImGui::BeginTooltip(); };
+    ui.EndTooltip = [] { ImGui::EndTooltip(); };
+    ui.PushTextWrapPos = [](float x) { ImGui::PushTextWrapPos(x); };
+    ui.PopTextWrapPos = [] { ImGui::PopTextWrapPos(); };
+    ui.GetFontSize = [] { return ImGui::GetFontSize(); };
+    expect(ui.Complete(), "every drawing function is there");
+    UI::MenuPageState page;
+    int               opened = 0;
+    const auto pageFrame = [&](const char* save = nullptr) {
+        UI::Dx11ImGuiBackend::NewFrame();
+        ImGui::NewFrame();
+        ImGui::SetNextWindowPos({ 20, 20 });
+        ImGui::SetNextWindowSize({ 700, 420 });
+        ImGui::Begin("Menu framework");
+        opened += UI::DrawMenuPage(ui, page, view.cfg);
+        ImGui::End();
+        ImGui::Render();
+        if (save) {
+            const float grey[4]{ 0.25f, 0.30f, 0.28f, 1.0f };
+            g_context->OMSetRenderTargets(1, &g_rtv, nullptr);
+            g_context->ClearRenderTargetView(g_rtv, grey);
+            UI::Dx11ImGuiBackend::RenderDrawData(ImGui::GetDrawData());
+            SavePng(dir + "/" + save + ".png", W, H);
+        }
+    };
+    const auto pageClick = [&](float x, float y) {
+        io.AddMousePosEvent(x, y);
+        pageFrame(); pageFrame();
+        io.AddMouseButtonEvent(0, true);
+        pageFrame(); pageFrame();
+        io.AddMouseButtonEvent(0, false);
+        pageFrame(); pageFrame();
+    };
+    page.russian = true;
+    page.canOpen = false;
+    io.AddMousePosEvent(60, 60);
+    pageFrame(); pageFrame(); pageFrame("page_nocore");
+    pageClick(60, 60);
+    expect(opened == 0, "the button is off in the main menu");
+    page.api = &core;
+    page.canOpen = true;
+    pageClick(60, 60);
+    expect(opened == 1, "the button opens the panel");
+    pageFrame("page_ru");
+    page.russian = false;
+    const int savesBefore = core.saves;
+    const bool enabledBefore = core.s.enabled;
+    pageClick(43, 140);
+    pageFrame("page_en");
+    expect(core.s.enabled != enabledBefore && core.saves == savesBefore + 1, "a switch works and is saved");
+    core.s = {};
 
     }
 

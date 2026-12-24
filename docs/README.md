@@ -19,6 +19,7 @@ In-game control panel for **FluggegecheimenCore**. Needs FluggegecheimenCore **1
 - Gold name = changed. Right click = default. Ctrl + click on a slider = type a number.
 - With the panel open you can walk; hold the right mouse button outside the panel to look around.
 - **Shift + Delete** excludes the object under the crosshair without opening the panel.
+- With **SKSE Menu Framework** installed (optional) its menu gets a Fluggegecheimen page: a button that opens the panel and the general switches.
 - Exclusions work by model: all objects with that model stop breaking.
 
 If the panel says that Core was not found or is too old, install FluggegecheimenCore 1.9.0+. Remove the old full mod (`Fluggegecheimen.dll`): Core stays idle beside it.
@@ -37,6 +38,7 @@ Not in the panel: `bProtectNamedUniqueRefs` (has no effect in Core).
 - С открытой панелью можно ходить; чтобы осмотреться, зажмите правую кнопку мыши вне панели.
 - «Инспектор» показывает, что за предмет под прицелом и почему он не ломается, и подсвечивает всё вокруг.
 - «Исключения» показывают, что недавно сломалось: «Не ломать» защищает эту модель навсегда, «Вернуть» чинит предмет. **Shift + Delete** исключает предмет под прицелом без открытия панели.
+- Если стоит **SKSE Menu Framework** (не обязателен), в его меню есть страница Fluggegecheimen: кнопка «Открыть панель» и общие переключатели.
 
 ## Build
 `build.bat Release` (Visual Studio 2022, vcpkg: imgui, spdlog; CommonLibSSE-NG in `COMMONLIB_SSE_FOLDER`). `FluggegecheimenPanelPreview <folder>` draws every tab to PNG files and tests clicks and hints without the game (needs the Core sources in `FLUGGEGECHEIMEN_SOURCE_DIR`).
