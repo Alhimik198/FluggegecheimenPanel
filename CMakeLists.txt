@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.23)
 
 project(
     FluggegecheimenPanel
-    VERSION 1.2.0
+    VERSION 1.3.0
     DESCRIPTION "In-game settings panel for FluggegecheimenCore"
     LANGUAGES CXX RC
 )
@@ -19,10 +19,10 @@ if(MSVC)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 endif()
 
-set(COMMONLIB_SSE_FOLDER "D:/SKSE_dev/donors/CommonLibSSE-NG-mit" CACHE PATH "Path to MIT CommonLibSSE-NG")
+set(COMMONLIB_SSE_FOLDER "${CMAKE_CURRENT_SOURCE_DIR}/../CommonLibSSE-NG" CACHE PATH "CommonLibSSE-NG v4.39.3 with patches/CommonLibSSE-NG-4.39.3.patch")
 set(FLUGGEGECHEIMEN_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../Fluggegecheimen" CACHE PATH "Core sources (optional): the tests then check that every core setting has a row with hints")
-set(DEPLOY_DIR_SE "X:/LastriumApp/legacy-build-9/modpack/mods/FluggegecheimenPanel/SKSE/Plugins" CACHE PATH "SE deploy directory")
-set(DEPLOY_DIR_AE "X:/LastriumApp/SKYRIM AEGIS/MO2/mods/FluggegecheimenPanel/SKSE/Plugins" CACHE PATH "AE deploy directory")
+set(DEPLOY_DIR_SE "" CACHE PATH "Optional: SKSE/Plugins folder of a mod to copy the build to")
+set(DEPLOY_DIR_AE "" CACHE PATH "Optional: SKSE/Plugins folder of a mod to copy the build to")
 
 configure_file(cmake/Version.h.in "${CMAKE_CURRENT_BINARY_DIR}/include/Version.h" @ONLY)
 configure_file(cmake/version.rc.in "${CMAKE_CURRENT_BINARY_DIR}/version.rc" @ONLY)
@@ -47,6 +47,7 @@ add_commonlibsse_plugin(${PROJECT_NAME}
     SOURCES
         src/Plugin.cpp
         src/Core.cpp
+        src/InstallChoices.cpp
         src/Journal.cpp
         src/PanelConfig.cpp
         src/Remote.cpp
@@ -79,7 +80,7 @@ foreach(_dir "${DEPLOY_DIR_AE}" "${DEPLOY_DIR_SE}")
 endforeach()
 
 # Unit tests: texts of the rows, ini, journal, remote commands
-add_executable(FluggegecheimenPanelTests tests/test_main.cpp src/Rows.cpp src/PanelConfig.cpp src/Journal.cpp src/Remote.cpp)
+add_executable(FluggegecheimenPanelTests tests/test_main.cpp src/InstallChoices.cpp src/Rows.cpp src/PanelConfig.cpp src/Journal.cpp src/Remote.cpp)
 target_link_libraries(FluggegecheimenPanelTests PRIVATE nlohmann_json::nlohmann_json)
 target_compile_definitions(FluggegecheimenPanelTests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
 target_include_directories(FluggegecheimenPanelTests PRIVATE include src)

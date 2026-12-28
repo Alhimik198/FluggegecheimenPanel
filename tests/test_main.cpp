@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "InstallChoices.h"
 #include "Journal.h"
 #include "PanelConfig.h"
 #include "Remote.h"
@@ -6,6 +7,8 @@
 
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
+#include <fstream>
 #include <set>
 #include <string>
 #include <utility>
@@ -134,6 +137,37 @@ namespace
         Expect(KeyName(122) == "F11" && KeyName(46) == "Delete" && KeyName('K') == "K", "key names");
     }
 
+    void TestInstallChoices()
+    {
+        namespace fs = std::filesystem;
+        const auto dir = fs::temp_directory_path() / "fg_panel_install_test";
+        fs::remove_all(dir);
+        Expect(InstallChoices::Read(dir).empty() && InstallChoices::Stamp("").empty(), "no installer's files");
+        fs::create_directories(dir);
+        std::ofstream(dir / "20_trees.ini") << "bDestroyTrees=true\r\nsLanguage=ru\r\niMenuVK=36";  // no line end at the end
+        std::ofstream(dir / "10_base.ini") << "; all off\nbDestroyTrees=false\nbDestroyRocks=false\nfNoSuchKey=1\nfTreeHP=abc\n";
+        std::ofstream(dir / "readme.txt") << "bDestroyBushes=false\n";
+        const auto text = InstallChoices::Read(dir);
+        Expect(text.find("Bushes") == std::string::npos && InstallChoices::Stamp(text) == InstallChoices::Stamp(text) &&
+                   InstallChoices::Stamp(text) != InstallChoices::Stamp(text + "x"), "installer's files and their stamp");
+        PanelConfig cfg;
+        cfg.FromIni(text);
+        cfg.installChoices = InstallChoices::Stamp(text);
+        PanelConfig back;
+        back.FromIni(cfg.ToIni());
+        Expect(cfg.russian && cfg.menuVK == 36 && back.installChoices == cfg.installChoices, "the panel's own keys, the stamp is kept");
+        Expect(PanelConfig{}.ToIni().find("Installer") == std::string::npos, "no stamp without an installer");
+#ifdef FG_HAS_CORE_SOURCES
+        FakeCore core;
+        core.s.destroyTrees = core.s.destroyRocks = true;
+        auto r = InstallChoices::Apply(core, text);
+        Expect(core.s.destroyTrees && !core.s.destroyRocks && r.changed == 1 && r.unknown == 2 && core.saves == 1, "applied, the later file wins");
+        r = InstallChoices::Apply(core, text);
+        Expect(r.changed == 0 && core.saves == 1, "nothing to change, nothing saved");
+#endif
+        fs::remove_all(dir);
+    }
+
     void TestJournal()
     {
         Journal j;
@@ -223,7 +257,7 @@ int main(int argc, char** argv)
     if (argc == 3 && std::strcmp(argv[1], "--write-ini") == 0) {  // the ini that ships with the mod
         return PanelConfig{}.Save(argv[2]) ? 0 : 1;
     }
-    const std::pair<const char*, void (*)()> tests[] = { { "Rows", TestRows }, { "Config", TestConfig }, { "Journal", TestJournal }, { "Remote", TestRemote } };
+    const std::pair<const char*, void (*)()> tests[] = { { "Rows", TestRows }, { "Config", TestConfig }, { "InstallChoices", TestInstallChoices }, { "Journal", TestJournal }, { "Remote", TestRemote } };
     for (const auto& [name, fn] : tests) {
         std::printf("%s\n", name);
         fn();

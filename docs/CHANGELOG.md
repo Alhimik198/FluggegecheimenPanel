@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0
+- A second version with an installer (FOMOD): what breaks, how tough it is, pieces, dents, loot, language and hotkeys are chosen at installation. The panel writes the answers to the settings once; later changes stay.
+- The two new settings of Core 1.13.0: bigger things are tougher, torn breaks.
+
 ## 1.2.0
 - Remote control through The Elder Python Scrolls, if that mod is installed: a script or an agent reads and changes the settings, the highlight and the exclusions without opening the window and without taking the mouse and the keyboard from the player. Commands: docs/REMOTE.md. Without it nothing changes.
 

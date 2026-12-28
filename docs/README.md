@@ -23,6 +23,9 @@ In-game control panel for **FluggegecheimenCore**. Needs FluggegecheimenCore **1
 - With **The Elder Python Scrolls** installed (optional) scripts and agents can change the settings without opening the panel: `docs/REMOTE.md`.
 - Exclusions work by model: all objects with that model stop breaking.
 
+There are two versions with the same panel: the plain one, and one with an installer (FOMOD) that asks for the settings first. The answers are written
+to the settings once, at the next start of the game.
+
 If the panel says that Core was not found or is too old, install FluggegecheimenCore 1.9.0+. Remove the old full mod (`Fluggegecheimen.dll`): Core stays idle beside it.
 
 Not in the panel: `bProtectNamedUniqueRefs` (has no effect in Core).
@@ -43,7 +46,12 @@ Not in the panel: `bProtectNamedUniqueRefs` (has no effect in Core).
 - Если стоит **The Elder Python Scrolls** (не обязателен), скрипты и агенты могут менять настройки, не открывая панель и не забирая управление: `docs/REMOTE.md`.
 
 ## Build
-`build.bat Release` (Visual Studio 2022, vcpkg: imgui, spdlog, nlohmann-json; CommonLibSSE-NG in `COMMONLIB_SSE_FOLDER`). `FluggegecheimenPanelPreview <folder>` draws every tab to PNG files and tests clicks and hints without the game (needs the Core sources in `FLUGGEGECHEIMEN_SOURCE_DIR`).
+Visual Studio 2022, CMake, vcpkg (`VCPKG_ROOT`; imgui, spdlog, nlohmann-json, triplet `x64-windows-static`) and
+[CommonLibSSE-NG](https://github.com/alandtse/CommonLibVR) tag v4.39.3 with `patches/CommonLibSSE-NG-4.39.3.patch` applied, in a folder
+`CommonLibSSE-NG` beside this one (or `-DCOMMONLIB_SSE_FOLDER=...`). The patch corrects a wrong virtual table and a wrong call: without it the
+game crashes.
+
+`build.bat Release` builds and tests. `FluggegecheimenPanelPreview <folder>` draws every tab to PNG files and tests clicks and hints without the game (needs the Core sources in `FLUGGEGECHEIMEN_SOURCE_DIR`).
 
 ## License
 GPL-3.0-or-later, see `LICENSE`; libraries in `THIRD_PARTY_LICENSES.txt`.

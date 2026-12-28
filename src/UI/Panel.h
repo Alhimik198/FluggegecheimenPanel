@@ -55,6 +55,7 @@ namespace FluggegecheimenPanel::UI
         bool EnsureImGui();
         void Draw();
         void ApplyEdits();
+        void ApplyInstallChoices();  // what was picked in the FOMOD installer, once
         void PickHighlighted();
         void ApplyHighlight();
 

@@ -22,9 +22,12 @@ namespace FluggegecheimenPanel
         bool  highlightKeep{ false };  // stays on after the panel is closed
         float highlightRange{ 2500.0f };
         bool  restoreOnExclude{ true };
+        std::string installChoices;  // stamp of the installer's answers already applied (InstallChoices.h)
 
         [[nodiscard]] std::string ToIni() const;
         void                      FromIni(const std::string& text);
+
+        [[nodiscard]] static bool HasKey(const std::string& key);  // any case
 
         bool Load(const std::filesystem::path& path);
         bool Save(const std::filesystem::path& path) const;

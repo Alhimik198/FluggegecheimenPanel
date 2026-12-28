@@ -7,7 +7,9 @@
 #include <cstdlib>
 #include <format>
 #include <fstream>
+#include <iterator>
 #include <sstream>
+#include <string_view>
 
 namespace FluggegecheimenPanel
 {
@@ -49,7 +51,15 @@ namespace FluggegecheimenPanel
             "; Game units, 200-6000\n"
             "fRange={}\n",
             russian ? "ru" : "en", menuVK, b(menuCtrl), b(menuShift), b(menuAlt), excludeVK, scale, b(advanced), b(restoreOnExclude), b(highlight),
-            b(highlightProtected), b(highlightKeep), highlightRange);
+            b(highlightProtected), b(highlightKeep), highlightRange) +
+            (installChoices.empty() ? std::string{} : "\n[Installer]\n; The installer's answers with this mark are in the settings already\nsInstallChoices=" + installChoices + "\n");
+    }
+
+    bool PanelConfig::HasKey(const std::string& key)
+    {
+        static constexpr std::string_view kKeys[] = { "slanguage", "imenuvk", "bmenuctrl", "bmenushift", "bmenualt", "iexcludevk", "fscale", "badvanced",
+                                                      "brestoreonexclude", "bhighlight", "bshowprotected", "bkeepafterclose", "frange", "sinstallchoices" };
+        return std::ranges::find(kKeys, Lower(key)) != std::end(kKeys);
     }
 
     void PanelConfig::FromIni(const std::string& text)
@@ -98,6 +108,7 @@ namespace FluggegecheimenPanel
             else if (key == "bhighlight") flag(highlight);
             else if (key == "bshowprotected") flag(highlightProtected);
             else if (key == "bkeepafterclose") flag(highlightKeep);
+            else if (key == "sinstallchoices") installChoices = val;
             else if (key == "frange") number(highlightRange, 200.0f, 6000.0f);
         }
         if (scale > 0.0f) {

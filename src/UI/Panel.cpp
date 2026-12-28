@@ -2,6 +2,7 @@
 #include "UI/Panel.h"
 
 #include "Core.h"
+#include "InstallChoices.h"
 #include "UI/Dx11ImGuiBackend.h"
 #include "UI/Input.h"
 
@@ -13,6 +14,7 @@ namespace FluggegecheimenPanel::UI
     namespace
     {
         constexpr const char* kIniPath = "Data/SKSE/Plugins/FluggegecheimenPanel.ini";
+        constexpr const char* kInstallChoices = "Data/SKSE/Plugins/FluggegecheimenPanel/install";
 
         struct EndFrameHook
         {
@@ -135,8 +137,27 @@ namespace FluggegecheimenPanel::UI
         ApplyHighlight();
     }
 
+    void Panel::ApplyInstallChoices()
+    {
+        const auto text = InstallChoices::Read(kInstallChoices);
+        const auto stamp = InstallChoices::Stamp(text);
+        auto*      api = Core::GetSingleton().Api();
+        if (!api || stamp.empty() || stamp == GetConfig().installChoices) {
+            return;
+        }
+        const auto r = InstallChoices::Apply(*api, text);
+        spdlog::info("Installer's choices: {} core settings changed, {} not known, saved: {}.", r.changed, r.unknown, r.saved);
+        if (r.saved) {  // otherwise again at the next start
+            EditConfig([text, stamp](PanelConfig& cfg) {
+                cfg.FromIni(text);
+                cfg.installChoices = stamp;
+            });
+        }
+    }
+
     void Panel::OnConnected()
     {
+        ApplyInstallChoices();
         Core::GetSingleton().SetLanguage(GetConfig().russian);
         ApplyHighlight();
     }

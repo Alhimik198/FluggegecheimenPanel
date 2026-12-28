@@ -7,7 +7,10 @@ set "BUILD_DIR=%ROOT_DIR%\build"
 set "CONFIG=%~1"
 if "%CONFIG%"=="" set "CONFIG=Release"
 
-if not defined VCPKG_ROOT set "VCPKG_ROOT=D:\vcpkg"
+if not defined VCPKG_ROOT (
+    echo ERROR: set VCPKG_ROOT to your vcpkg folder.
+    exit /b 1
+)
 set "TOOLCHAIN_FILE=%VCPKG_ROOT%\scripts\buildsystems\vcpkg.cmake"
 
 where cmake >nul 2>&1
