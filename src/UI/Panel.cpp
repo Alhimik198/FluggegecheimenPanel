@@ -96,6 +96,28 @@ namespace FluggegecheimenPanel::UI
         return config_;
     }
 
+    void Panel::EditConfig(std::function<void(PanelConfig&)> edit)
+    {
+        std::scoped_lock lock(configMutex_);
+        edits_.push_back(std::move(edit));
+    }
+
+    void Panel::ApplyEdits()
+    {
+        std::vector<std::function<void(PanelConfig&)>> edits;
+        {
+            std::scoped_lock lock(configMutex_);
+            edits.swap(edits_);
+        }
+        if (edits.empty()) {
+            return;
+        }
+        for (const auto& edit : edits) {
+            edit(view_.cfg);
+        }
+        ConfigChanged(view_.cfg);
+    }
+
     void Panel::ConfigChanged(const PanelConfig& cfg)
     {
         bool languageChanged = false;
@@ -272,6 +294,7 @@ namespace FluggegecheimenPanel::UI
         if (!RE::UI::GetSingleton()) {
             return;
         }
+        ApplyEdits();
         const bool noPanel = !CanOpen();
         const bool show = show_.exchange(false);
         const bool close = close_.exchange(false);
@@ -282,8 +305,12 @@ namespace FluggegecheimenPanel::UI
         } else if (show) {
             SetOpen(true);
         }
+        const int tab = tab_.exchange(-1);
         if (!open_.load()) {
             return;
+        }
+        if (tab >= 0) {
+            view_.openTab = tab;
         }
         if (!EnsureImGui()) {
             SetOpen(false);

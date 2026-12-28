@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.23)
 
 project(
     FluggegecheimenPanel
-    VERSION 1.1.0
+    VERSION 1.2.0
     DESCRIPTION "In-game settings panel for FluggegecheimenCore"
     LANGUAGES CXX RC
 )
@@ -37,6 +37,7 @@ include("${COMMONLIB_SSE_FOLDER}/cmake/CommonLibSSE.cmake")
 
 find_package(spdlog CONFIG REQUIRED)
 find_package(imgui CONFIG REQUIRED)
+find_package(nlohmann_json CONFIG REQUIRED)
 
 add_commonlibsse_plugin(${PROJECT_NAME}
     NAME "${PROJECT_NAME}"
@@ -48,7 +49,9 @@ add_commonlibsse_plugin(${PROJECT_NAME}
         src/Core.cpp
         src/Journal.cpp
         src/PanelConfig.cpp
+        src/Remote.cpp
         src/Rows.cpp
+        src/SpfBridge.cpp
         src/UI/Dx11ImGuiBackend.cpp
         src/UI/Input.cpp
         src/UI/MenuFramework.cpp
@@ -58,7 +61,7 @@ add_commonlibsse_plugin(${PROJECT_NAME}
         "${CMAKE_CURRENT_BINARY_DIR}/version.rc"
 )
 target_include_directories(${PROJECT_NAME} PRIVATE include src "${CMAKE_CURRENT_BINARY_DIR}/include")
-target_link_libraries(${PROJECT_NAME} PRIVATE spdlog::spdlog imgui::imgui d3d11.lib dxgi.lib d3dcompiler.lib)
+target_link_libraries(${PROJECT_NAME} PRIVATE spdlog::spdlog imgui::imgui nlohmann_json::nlohmann_json d3d11.lib dxgi.lib d3dcompiler.lib)
 target_precompile_headers(${PROJECT_NAME} PRIVATE include/PCH.h)
 target_compile_options(${PROJECT_NAME} PRIVATE /utf-8 /EHsc /permissive- /Zc:preprocessor /bigobj /W4 /wd4100 /wd4201 /wd4324)
 
@@ -75,8 +78,10 @@ foreach(_dir "${DEPLOY_DIR_AE}" "${DEPLOY_DIR_SE}")
     endif()
 endforeach()
 
-# Unit tests: texts of the rows, ini, journal
-add_executable(FluggegecheimenPanelTests tests/test_main.cpp src/Rows.cpp src/PanelConfig.cpp src/Journal.cpp)
+# Unit tests: texts of the rows, ini, journal, remote commands
+add_executable(FluggegecheimenPanelTests tests/test_main.cpp src/Rows.cpp src/PanelConfig.cpp src/Journal.cpp src/Remote.cpp)
+target_link_libraries(FluggegecheimenPanelTests PRIVATE nlohmann_json::nlohmann_json)
+target_compile_definitions(FluggegecheimenPanelTests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
 target_include_directories(FluggegecheimenPanelTests PRIVATE include src)
 target_compile_options(FluggegecheimenPanelTests PRIVATE /utf-8 /EHsc /permissive- /W4)
 if(EXISTS "${FLUGGEGECHEIMEN_SOURCE_DIR}/src/Config/SettingsTable.cpp")

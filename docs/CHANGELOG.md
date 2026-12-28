@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.0
+- Remote control through The Elder Python Scrolls, if that mod is installed: a script or an agent reads and changes the settings, the highlight and the exclusions without opening the window and without taking the mouse and the keyboard from the player. Commands: docs/REMOTE.md. Without it nothing changes.
+
 ## 1.1.0
 - A page in SKSE Menu Framework, if that mod is installed: a button that opens the panel and the general switches. Without it nothing changes, the framework is not required.
 

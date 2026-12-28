@@ -5,6 +5,8 @@
 #include "PanelConfig.h"
 #include "UI/View.h"
 
+#include <functional>
+
 struct ImGuiContext;
 
 namespace FluggegecheimenPanel::UI
@@ -25,6 +27,10 @@ namespace FluggegecheimenPanel::UI
 
         void RequestToggle() noexcept { toggle_.store(true); }
         void RequestOpen() noexcept { show_.store(true); }
+        void RequestTab(int tab) noexcept { tab_.store(tab); }  // brought to front with the next frame it is open
+        [[nodiscard]] bool IsOpen() const noexcept { return open_.load(); }
+        // Any thread: changes the panel's own settings before the next frame, as if done in the window
+        void EditConfig(std::function<void(PanelConfig&)> edit);
         [[nodiscard]] static bool CanOpen();  // not in the main menu or while loading
         void RequestClose() noexcept { close_.store(true); }
         [[nodiscard]] bool WantsMouse() const noexcept { return wantsMouse_.load(); }
@@ -48,6 +54,7 @@ namespace FluggegecheimenPanel::UI
         void SetOpen(bool open);
         bool EnsureImGui();
         void Draw();
+        void ApplyEdits();
         void PickHighlighted();
         void ApplyHighlight();
 
@@ -55,11 +62,13 @@ namespace FluggegecheimenPanel::UI
 
         mutable std::mutex configMutex_;
         PanelConfig        config_;  // copy for the other threads
+        std::vector<std::function<void(PanelConfig&)>> edits_;
 
         std::atomic<bool> toggle_{ false };
         std::atomic<bool> show_{ false };
         std::atomic<bool> close_{ false };
         std::atomic<bool> wantsMouse_{ false };
+        std::atomic<int>  tab_{ -1 };
         std::atomic<bool> open_{ false };
         bool              failed_{ false };
         float             scale_{ 0.0f };

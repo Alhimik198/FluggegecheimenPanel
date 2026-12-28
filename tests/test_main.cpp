@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "Journal.h"
 #include "PanelConfig.h"
+#include "Remote.h"
 #include "Rows.h"
 
 #include <cstdio>
@@ -11,6 +12,7 @@
 
 #ifdef FG_HAS_CORE_SOURCES
 #    include "Config/SettingsTable.h"
+#    include "FakeCore.h"
 #endif
 
 using namespace FluggegecheimenPanel;
@@ -156,6 +158,64 @@ namespace
         Expect(NormalizeModel("Meshes/Clutter\\Barrel01.NIF ") == "clutter\\barrel01.nif", "model path");
         Expect(BestName("", "", "a\\b\\Barrel01.nif") == "Barrel01" && BestName("", "", "") == "?" && BestName("N", "E", "m") == "N", "names");
     }
+
+    template <class Fn>
+    std::string CodeOf(Fn fn)
+    {
+        try {
+            (void)fn();
+        } catch (const Remote::Error& e) {
+            return e.code;
+        }
+        return "";
+    }
+
+    void TestRemote()
+    {
+        using Remote::json;
+        PanelConfig cfg;
+        Expect(!Remote::EditConfig(cfg, json{ { "open", true } }), "opening is no setting");
+        Expect(Remote::EditConfig(cfg, json{ { "highlight", true }, { "highlight_range", 900 }, { "language", "ru" } }) && cfg.highlight && cfg.highlightRange == 900.0f &&
+                   cfg.russian, "settings of the panel");
+        Expect(CodeOf([&] { return Remote::EditConfig(cfg, json{ { "highlight_range", 9 } }); }) == "bad_args", "range of the highlight");
+        Expect(CodeOf([&] { return Remote::EditConfig(cfg, json{ { "highlight", 1 } }); }) == "bad_args", "a switch is true or false");
+        Expect(Remote::TabIndex(json::object()) == -1 && Remote::TabIndex(json{ { "tab", "world" } }) == 3, "tab names");
+        Expect(CodeOf([&] { return Remote::FormID(json{ { "ref", -1 } }, "ref"); }) == "bad_args", "FormID below 0");
+        Expect(Remote::FormID(json{ { "ref", 0xFF000800u } }, "ref") == 0xFF000800u, "FormID of a created object");
+#ifdef FG_HAS_CORE_SOURCES
+        FakeCore core;
+        const auto all = Remote::ListSettings(core, json::object(), true);
+        Expect(all["settings"].size() == core.GetSettingCount(), "all settings are listed");
+        Expect(all.dump().size() < 60000, "the list fits into SPF's answer");
+        const auto one = Remote::ListSettings(core, json{ { "name", "ftreehp" } }, false)["settings"];
+        Expect(one.size() == 1 && one[0]["name"] == "fTreeHP" && one[0].contains("hint") && one[0].contains("max"), "one setting with its hint");
+        Expect(Remote::ListSettings(core, json{ { "changed", true } }, false)["settings"].empty(), "nothing changed yet");
+
+        const float hp = core.s.*std::get<2>(Fluggegecheimen::FindSetting("fTreeHP")->member);
+        auto        r = Remote::ChangeSettings(core, json{ { "name", "fTreeHP" }, { "value", hp + 5 } });
+        Expect(r["changed"].size() == 1 && r["changed"][0]["old"] == hp && r["changed"][0]["value"] == hp + 5 && r["saved"] == true && core.saves == 1, "one change, saved");
+        Expect(Remote::ListSettings(core, json{ { "changed", true } }, false)["settings"].size() == 1, "the changed one is listed");
+        r = Remote::ChangeSettings(core, json{ { "values", { { "bPropDents", false }, { "fTreeHP", hp } } }, { "save", false } });
+        Expect(r["changed"].size() == 2 && r["saved"] == false && core.saves == 1, "several changes, not saved");
+        Expect(CodeOf([&] { return Remote::ChangeSettings(core, json{ { "values", { { "fTreeHP", hp + 9 }, { "fNoSuch", 1 } } } }); }) == "no_setting", "unknown setting");
+        Expect(CodeOf([&] { return Remote::ChangeSettings(core, json{ { "values", { { "fTreeHP", hp + 9 }, { "bPropDents", "yes" } } } }); }) == "bad_args", "wrong value");
+        float now = 0.0f;
+        Expect(core.GetSetting("fTreeHP", &now) && now == hp, "a wrong value among several changes nothing");
+        for (const auto& bad : { json{ { "name", "fTreeHP" }, { "value", 1e30 } }, json{ { "name", "fTreeHP" }, { "value", nullptr } }, json{ { "name", "fTreeHP" } },
+                                 json{ { "name", "iMaxShards" }, { "value", 8.5 } }, json{ { "name", "iLanguage" }, { "value", 1 } }, json{ { "nam", "fTreeHP" }, { "value", 1 } },
+                                 json{ { "name", "fTreeHP" }, { "value", 9 }, { "save", "no" } }, json::object() }) {
+            Expect(CodeOf([&] { return Remote::ChangeSettings(core, bad); }) == "bad_args", "refused: " + bad.dump());
+        }
+        Expect(CodeOf([&] { return Remote::ResetSettings(core, json::object()); }) == "bad_args", "reset needs a name or all");
+        r = Remote::ResetSettings(core, json{ { "name", "bPropDents" } });
+        Expect(r["changed"].size() == 1 && r["changed"][0]["value"] == true, "reset of one setting");
+
+        r = Remote::Exclusions(core, json{ { "add", "Meshes/Clutter/Bucket01.NIF" } });
+        Expect(r["added"] == true && r["total"] == 3 && r["exclusions"][2] == "clutter\\bucket01.nif", "exclusion added");
+        Expect(Remote::Exclusions(core, json{ { "remove", "clutter\\bucket01.nif" } })["total"] == 2, "exclusion removed");
+        Expect(CodeOf([&] { return Remote::Exclusions(core, json{ { "add", "bucket" } }); }) == "bad_args", "an exclusion is a model");
+#endif
+    }
 }
 
 int main(int argc, char** argv)
@@ -163,7 +223,7 @@ int main(int argc, char** argv)
     if (argc == 3 && std::strcmp(argv[1], "--write-ini") == 0) {  // the ini that ships with the mod
         return PanelConfig{}.Save(argv[2]) ? 0 : 1;
     }
-    const std::pair<const char*, void (*)()> tests[] = { { "Rows", TestRows }, { "Config", TestConfig }, { "Journal", TestJournal } };
+    const std::pair<const char*, void (*)()> tests[] = { { "Rows", TestRows }, { "Config", TestConfig }, { "Journal", TestJournal }, { "Remote", TestRemote } };
     for (const auto& [name, fn] : tests) {
         std::printf("%s\n", name);
         fn();

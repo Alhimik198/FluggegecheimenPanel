@@ -4,6 +4,7 @@ It contains these libraries, all under the MIT License below:
 CommonLibSSE-NG  Copyright (c) 2018 Ryan-rsm-McKenzie (small local fork of tag v4.39.3)
 Dear ImGui       Copyright (c) 2014-2025 Omar Cornut
 spdlog           Copyright (c) 2016 Gabi Melman
+JSON for Modern C++  Copyright (c) 2013-2025 Niels Lohmann
 {fmt}            Copyright (c) 2012 - present, Victor Zverovich
 
 MIT License

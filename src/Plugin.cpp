@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "Core.h"
+#include "SpfBridge.h"
 #include "UI/Input.h"
 #include "UI/MenuFramework.h"
 #include "UI/Panel.h"
@@ -44,6 +45,7 @@ namespace FluggegecheimenPanel
             switch (msg->type) {
             case SKSE::MessagingInterface::kDataLoaded:
                 UI::RegisterMenuFrameworkPage();
+                SpfBridge::Request();
                 // One task later: by then the core has handled this message too, whatever the load order
                 if (auto* tasks = SKSE::GetTaskInterface()) {
                     tasks->AddTask([]() { Connect(); });
@@ -78,6 +80,9 @@ SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
     }
     if (const auto* messaging = SKSE::GetMessagingInterface()) {
         messaging->RegisterListener(OnMessage);
+        if (!messaging->RegisterListener(nullptr, SpfBridge::OnMessage)) {
+            spdlog::warn("Remote: messages of other plugins cannot be received; no remote control.");
+        }
     }
     return true;
 }
