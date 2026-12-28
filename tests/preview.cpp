@@ -258,6 +258,27 @@ int main(int argc, char** argv)
     expect(core.exclusions.size() == 1, "Allow again");
     click(770, 201);
     expect(core.restored == 2, "Bring back");
+    // the list of exclusions is a window of its own inside of the panel
+    core.exclusions = { "a.nif", "b.nif" };
+    shot(5, "use_exclusion_remove", { 60, 450 });
+    if (auto* list = [&]() -> ImGuiWindow* {
+            for (auto* w : ImGui::GetCurrentContext()->Windows) {
+                if (std::strstr(w->Name, "/exclusions_")) {
+                    return w;
+                }
+            }
+            return nullptr;
+        }()) {
+        click(list->InnerRect.Min.x + 25.0f, list->InnerRect.Min.y + 18.0f);
+        expect(core.exclusions.size() == 1 && core.exclusions[0] == "b.nif", "Remove takes the first exclusion off");
+        // with the cursor already there, pressed and released between two frames
+        io.AddMouseButtonEvent(0, true);
+        io.AddMouseButtonEvent(0, false);
+        idle(3);
+        expect(core.exclusions.empty(), "a very short click counts too");
+    } else {
+        expect(false, "the list of exclusions is there");
+    }
     click(292, 616);
     shot(-1, "use_confirm");
     auto* popup = ImGui::GetCurrentContext()->OpenPopupStack.Size ? ImGui::GetCurrentContext()->OpenPopupStack[0].Window : nullptr;
